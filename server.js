@@ -1,3 +1,5 @@
+    require("dotenv").config();
+
     const express=require('express');
     const mongoose=require('mongoose');
     const jwt=require('jsonwebtoken')
@@ -8,13 +10,18 @@
 
     // let todos=[]; 
 
-     mongoose.connect('mongodb://localhost:27017/mern-app').then
-     (()=>{
-        console.log('connected with mongodb');
-     })
-     .catch((err)=>{
-        console.log(err);
-     })
+    //  mongoose.connect('mongodb://localhost:27017/mern-app').then
+    //  (()=>{
+    //     console.log('connected with mongodb');
+    //  })
+    //  .catch((err)=>{
+    //     console.log(err);
+    //  })
+
+    
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => console.log("MongoDB Connected"))
+  .catch(err => console.log(err));
 
 const todoschema=new mongoose.Schema({
     title:{
@@ -90,7 +97,7 @@ app.post("/login", async (req, res) => {
 
     const token = jwt.sign(
         { id: user._id },
-        "secretkey",
+        process.env.JWT_SECRET,
         { expiresIn: "1h" }
     );
 
@@ -111,7 +118,7 @@ function isauth(req, res, next) {
   if (!token) return res.status(401).send("Token missing");
 
   try {
-    const decoded = jwt.verify(token, "secretkey");
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.user = decoded;
     next();
   } catch {
@@ -199,8 +206,8 @@ console.log(error);
 });
 
 
-    const port=5000;
+    const port = process.env.PORT || 5000;
 
-    app.listen(port,()=>{
-        console.log("working")
-    })
+app.listen(port, () => {
+    console.log(`Server running on port ${port}`);
+});
